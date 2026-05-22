@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AD BOOKS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('index') }}" class="brand">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="AD BOOKS logo" style="height:36px; vertical-align:middle; margin-right:8px; border-radius:6px;">
+            AD<span>BOOKS</span>
+        </a>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}#library">Library</a>
+            <a href="{{ url_for('index') }}#contact">Contact Us</a>
+
+            {% if session.get('admin_logged_in') %}
+                <a href="{{ url_for('dashboard') }}" style="margin-left: 1rem; color: var(--primary);">Admin Dashboard</a>
+                <a href="{{ url_for('manage_admins') }}">Manage Admins</a>
+                <a href="{{ url_for('logout') }}" class="btn-primary" style="margin-left: 1rem;">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn-primary" style="margin-left: 1rem;">Admin Login</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+
+    </div>
+</body>
+</html>

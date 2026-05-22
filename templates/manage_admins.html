@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="dashboard-header">
+        <h2>Admin Management</h2>
+        <span style="color: var(--text-muted);">Manage administrator accounts</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 3rem;">
+        
+        <!-- Add Admin Form -->
+        <div>
+            <div class="form-container" style="margin: 0;">
+                <h3 class="form-title" style="font-size: 1.5rem; margin-bottom: 1.5rem;">Add New Admin</h3>
+                <form method="POST" action="{{ url_for('add_admin') }}">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" class="form-control" required placeholder="e.g. new_admin">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" class="form-control" required placeholder="Strong password">
+                    </div>
+                    <button type="submit" class="btn-primary btn-block">Add Admin</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admins List -->
+        <div>
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.5rem; color: var(--text-main);">Current Admins</h3>
+            {% if admins %}
+                {% for admin in admins %}
+                    <div class="book-list-item" style="display: block; position: relative;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <div class="book-list-info">
+                                <h4>{{ admin.username }}</h4>
+                                {% if admin.id == current_user_id %}
+                                    <span style="font-size: 0.8rem; background: var(--primary); padding: 0.2rem 0.5rem; border-radius: 4px; color: white;">You</span>
+                                {% endif %}
+                            </div>
+                            
+                            {% if admin.id != current_user_id %}
+                            <form method="POST" action="{{ url_for('delete_admin', admin_id=admin.id) }}" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete this admin account?');">
+                                <button type="submit" class="btn-danger">Delete</button>
+                            </form>
+                            {% endif %}
+                        </div>
+
+                        <!-- Edit Form -->
+                        <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                            <h5 style="margin-bottom: 0.75rem; color: var(--text-muted);">Edit Credentials</h5>
+                            <form method="POST" action="{{ url_for('edit_admin', admin_id=admin.id) }}" style="display: flex; gap: 1rem; align-items: flex-end;">
+                                <div style="flex: 1;" class="form-group">
+                                    <label>New Username (optional)</label>
+                                    <input type="text" name="username" class="form-control" value="{{ admin.username }}">
+                                </div>
+                                <div style="flex: 1;" class="form-group">
+                                    <label>New Password (optional)</label>
+                                    <input type="password" name="password" class="form-control" placeholder="Leave blank to keep current">
+                                </div>
+                                <div class="form-group">
+                                    <button type="submit" class="btn-primary" style="padding: 0.75rem 1.5rem; border-radius: 8px;">Save</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state" style="padding: 2rem 0; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--glass-border);">
+                    <p>No admins found.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+{% endblock %}
